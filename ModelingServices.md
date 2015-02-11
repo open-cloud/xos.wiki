@@ -4,11 +4,11 @@
 
 Rather than model each service as a subclass of the XOS Service class, we associate a set of opaque tuples (attributes) with each service, and create a service-specific View that renders this service to the user. This view understands how to interpret the attributes.
 
-In the case of native services (those that do not already have a service-specific controller), we also provide a generic Observer that pulls these tuples out of the DB and distributes them to the instances (slivers) that implement the service, perhaps using a building block mechanism like Syndicate.
+More specifically, we build a view using xoslib, which means to extend the server side of xoslib to include this service. It is fact this server side that "interprets" the service attributes. This a trust issue that needs to be addressed, but at this moving this to xoslib (or some service-specific library) is easier than adding models to the DB.
 
-Because the View offers a GUI, we no longer have the programmatic interface the service-specific objects gave us (which others might use to create a multi-service view). To deal with this, services are free to augment xoslib (or provide another library built in the same style) that presents a REST API to the service. (In fact, the graphical view might use this library as a building block). This requires installing the server side of this library, but that’s much easier than adding models to the DB.
+In the case of native services (those that do not already have a service-specific controller), we also provide a generic Observer that pulls these tuples out of the DB and distributes them to the instances (slivers) that implement the service, perhaps using a building block mechanism like Syndicate.
  
-So in the end, XOS maintains the persistent state, but all in service-specific interpretation of this state happens outside the DB (i.e., in a library or view built on top, or in a backend instance that parses the configuration attributes it is handed).
+So in the end, XOS maintains the persistent state, but all in service-specific interpretation of this state happens outside the DB (i.e., in a library built on top, or in a backend instance that parses the configuration attributes it is handed).
 
 ## Data Model
 
@@ -68,4 +68,3 @@ Step (2) could be addressed using a per-service whitelisting function that lets 
 ![Figure 2](https://github.com/open-cloud/xos/blob/master/wiki/figures/modeling-services-fig2.png)
 
 _Figure 2:  Once service A and B have negotiated out-of-band (step 0), service A or some agent of it alters the ACLs in OpenCloud to allow B to request a tenancy (step 1).  B then requests the tenancy (2a), and upon verifying with A’s whitelist function, XOS generates a tenancy object representing B’s tenancy in A (2b).  Subsequently, XOS serializes the tenancy object into a directory hierarchy which it writes to B’s Syndicate volume (3)._
-
