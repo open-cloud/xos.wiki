@@ -53,8 +53,7 @@ In addition to distributing configuration state to instances implementing a nati
 
 Each slice will receive a private Syndicate volume, and the Observer will be registered as a read/write user on it that creates read-only configuration files.  The user can mount the same volume on their local workstation to access the service proper as well as put new service code and data into the VM (Figure 1).
 
-
-Figure 1: the Syndicate shared volume is used both as a mechanism for delivering service configuration from the OpenCloud observer to VMs (red arrows), as well as a mechanism for users to upload new service code and download new service state (green arrows).
+_Figure 1: the Syndicate shared volume is used both as a mechanism for delivering service configuration from the OpenCloud observer to VMs (red arrows), as well as a mechanism for users to upload new service code and download new service state (green arrows)._
 
 ## Composing Services
 
@@ -65,5 +64,5 @@ Step (1) is solved by A’s developers providing other OpenCloud users a Tenant 
 Step (2) could be addressed using a per-service whitelisting function that lets OpenCloud evaluate whether or not the landlord service (service A) will allow the requesting service (service B) to have a tenancy.  To do so, a landlord service (service A) would maintain a set of ACLs that allow/deny groups of tenants, which are evaluated by the whitelisting function and are kept up-to-date by A’s developers via either the developer view or the xoslib RESTful API.  Any service-specific policies such as tenant billing are negotiated off-site, out of band.  This means that service A could run a separate billing service that processed B’s payments, and then called back to A’s xoslib RESTful API to alter the ACLs to allow B to create tenancies (Figure 2).
 
 
-Figure 2:  Once service A and B have negotiated out-of-band (step 0), service A or some agent of it alters the ACLs in OpenCloud to allow B to request a tenancy (step 1).  B then requests the tenancy (2a), and upon verifying with A’s whitelist function, XOS generates a tenancy object representing B’s tenancy in A (2b).  Subsequently, XOS serializes the tenancy object into a directory hierarchy which it writes to B’s Syndicate volume (3).
+_Figure 2:  Once service A and B have negotiated out-of-band (step 0), service A or some agent of it alters the ACLs in OpenCloud to allow B to request a tenancy (step 1).  B then requests the tenancy (2a), and upon verifying with A’s whitelist function, XOS generates a tenancy object representing B’s tenancy in A (2b).  Subsequently, XOS serializes the tenancy object into a directory hierarchy which it writes to B’s Syndicate volume (3)._
 
