@@ -30,7 +30,7 @@ So in the end, XOS maintains the persistent state, but all in service-specific i
 * Parameters -- set of Attributes that represent this tenant
 * ???
  
-**Controller** -- This needs more thought...
+**Controller**
 * URL of external controller, if there is one
 * credentials needed to call external controller
 * other info needed to run the observer plug-in
@@ -39,7 +39,7 @@ So in the end, XOS maintains the persistent state, but all in service-specific i
 * Set of name/value pairs
 
 **Policy**
-* Whitelist function -- predicate that determines whether or not a given tenant can create a new tenancy.
+* Whitelist -- predicate that determines whether or not a given tenant can create a new tenancy.
 
 ## Observer Support
 
@@ -59,6 +59,10 @@ _Figure 1: the Syndicate shared volume is used both as a mechanism for deliverin
 
 ## Composing Services
 
+Service composition is a multi-dimensional problem.
+
+###Tenancy
+
 By establishing conventions about tenancy (leveraging the tenant object as necessary), XOS can also offer a means for one service to be a tenant of another service.  Let service A be a “landlord” service that grants tenancies, and let service B be a “tenant” service.  Using the generic tenant object and the per-service Syndicate volume, creating a tenancy in A for B is a matter of (1) having A’s developers allow B to request a tenancy, (2) OpenCloud approving the tenancy request on behalf of A, and (3) the XOS observer generating and propagating the tenancy state to B’s VMs simply by serializing and writing them out as read-only files in B’s shared volume (Figure 1).
 
 Step (1) is solved by A’s developers providing other OpenCloud users a Tenant view, as well as the complementary RESTful API for accessing it programmatically (via xoslib).  Step (3) is solved using Syndicate.
@@ -68,3 +72,7 @@ Step (2) could be addressed using a per-service whitelisting function that lets 
 ![Figure 2](https://github.com/open-cloud/xos/blob/master/wiki/figures/modeling-services-fig2.png)
 
 _Figure 2:  Once service A and B have negotiated out-of-band (step 0), service A or some agent of it alters the ACLs in OpenCloud to allow B to request a tenancy (step 1).  B then requests the tenancy (2a), and upon verifying with A’s whitelist function, XOS generates a tenancy object representing B’s tenancy in A (2b).  Subsequently, XOS serializes the tenancy object into a directory hierarchy which it writes to B’s Syndicate volume (3)._
+
+###Specification Language
+
+We need a language for specifying how services compose, which in turn influences (1) how VNs interconnect and (2) the order in which observers run (i.e., create slivers before instantiating a service in that sliver). One option is to adopt a widely adopted data modeling language like yang.
