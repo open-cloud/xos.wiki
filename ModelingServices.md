@@ -28,7 +28,7 @@ So in the end, XOS maintains the persistent state, but all in service-specific i
 **Tenant**
 * Name -- human readable name
 * Parameters -- set of Attributes that represent this tenant
-* ???
+* ??? -- see discussion below about service composition
  
 **Controller**
 * URL of external controller, if there is one
@@ -59,7 +59,23 @@ _Figure 1: the Syndicate shared volume is used both as a mechanism for deliverin
 
 ## Composing Services
 
-Service composition is a multi-dimensional problem.
+XOS supports service composition, which we denote as A ⊕ B (read “Service A composes with Service B”). We are in the process of adding syntax to _xoslib_ to represent the “composes with” operation, but for the purpose of this discussion, we use the “⊕” operator to represent this binding of one service to another. We imagine cloud operators declaring a set of compositions for a particular deployment (and incrementally adding to this set as new services come on-line), but also users—or more specifically, the views users employ to interact with XOS—may declare additional service compositions on-the-fly.
+
+Declaring that A ⊕ B informs XOS that it needs to do two things: (1) enable composition in the data plane, and (2) enable composition in the control plane.  Note that data plane composition most closely corresponds to pipes in Unix, whereas control plane composition is unique to XOS. In a nutshell, cloud services must be multi-tenant, whereas Unix programs typically assume a single tenant (i.e., whatever process is writing to its standard input) and the program is re-executed to support another user/tenant.
+
+The first aspect of service composition is _data plane connectivity_: the ability of one service to connect to (and exchange packets with) another service. All services in XOS are connected to one or more virtual networks. These virtual networks are designed to provide isolation. This is the primary role they play in a multi-tenant cloud, but for two services to compose means that the constituent service instances (i.e., VMs) must be able to communicate with each other. This could happen over the public Internet, but doing so violates the principle of least privilege. There are many deployment scenarios in which “internal” services are composed with each other, but without offering a publicaly reachable interface. 
+
+XOS provides two means to interconnect a pair of slices. The first is to create a single VN that is shared by two or more slices. Such a shared VN interconnects the union of all VMs belonging to the participating slices. The second leverages OpenVirteX to install the appropriate flow rules in the underlying switches so as to pass packets from one VN to another. The “gateway” between the two VNs is logical—packets do not traverse a “router process” as they cross from one VN to another. Note that the availability of these mechanisms does not preclude the possibility that two slices connect in the data plane via the public Internet, which we treat as the default unless the services specify otherwise.
+
+The second aspect of service composition is _control plane tenancy_: one service is a tenant of another service. Multi-tenancy is a staple of cloud services, but typically the assumption is that the tenant corresponds to a single human user (e.g., John Smith is a tenant of Amazon’s EC2 service). There are two challenges when the tenant is a service, and rather than leave these to the individual services to address, XOS provides additional mechanisms that lowers the operational costs of  Service A being a tenant of Service B (corresponding to A ⊕ B).
+
+First, each instance of A (i.e., each VM that implements A) must have the requisite tenancy credentials to access B. Mechanistically, XOS defines a Tenant object in the Data Model—this object records the all state corresponding to A being a tenant of B—along with a means to distribute this state to all the service instances that implement A. (We use Syndicate, as outlined above in the Bootstrapping Section, to distribute configuration state to service instances.)
+ 
+Second, one service might need to take some action when a service that depends on it changes state. For example, if Service A takes advantage of a scalable storage service (B) that mounts volumes in each of the service instances (VMs) that implement A, then Service B needs to be alerted when Service A adds a new VM to one of its slices. Mechanistically, this dependency is explicitly recorded in the XOS Data Model so that when there is a change in the state maintained in the XOS data model of Service A changes, the Controller plug-in for the storage service is notified, thereby giving it an opportunity to take service-specific actions (e.g., auto-mount a volume in the newly created VM belonging to Service A).
+
+## Depreciated
+
+Material below this line is depreciated... It should appear in one form or another in the above discussion, but has been left tacked on to the end in case we need to recover bits-and-pieces at some later time.
 
 ###Tenancy
 
@@ -73,6 +89,3 @@ Step (2) could be addressed using a per-service whitelisting function that lets 
 
 _Figure 2:  Once service A and B have negotiated out-of-band (step 0), service A or some agent of it alters the ACLs in OpenCloud to allow B to request a tenancy (step 1).  B then requests the tenancy (2a), and upon verifying with A’s whitelist function, XOS generates a tenancy object representing B’s tenancy in A (2b).  Subsequently, XOS serializes the tenancy object into a directory hierarchy which it writes to B’s Syndicate volume (3)._
 
-###Specification Language
-
-We need a language for specifying how services compose, which in turn influences (1) how VNs interconnect and (2) the order in which observers run (i.e., create slivers before instantiating a service in that sliver). One option is to adopt a widely adopted data modeling language like yang.
