@@ -6,9 +6,9 @@ We use this wiki to share design notes for new features. Once a feature is matur
 
 ## Table of contents
 
-* [Managing Configurations](ManagingConfigurations.md)
+* [Managing Configurations](ManagingConfigurations)
 
 ## Proposal
 
-* [Modeling Services](ModelingServices.md)
-* [Service Dependencies](ServiceDependencies.md)
+* [Modeling Services](ModelingServices)
+* [Service Dependencies](ServiceDependencies)
