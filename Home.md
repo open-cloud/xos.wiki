@@ -7,6 +7,7 @@ We use this wiki to share design notes for new features. Once a feature is matur
 ## Table of contents
 
 * [Managing Configurations](ManagingConfigurations)
+* [Custom Views](CustomView)
 
 ## Proposal
 
