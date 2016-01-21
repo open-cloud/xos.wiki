@@ -8,7 +8,7 @@ XOS comes with several pre-configured envirnments. The main available configurat
 
 Every configurations come with different settings and different features, from GUI elements to Services.
 
-## Base configuration
+## Basic configuration
 
 A common configuration file is saved in `xos/configurations/common/xos_common_config`. In this file are stored all the common configurations for XOS.
 
